@@ -676,6 +676,12 @@ input[type=range] { width: 55%; accent-color: var(--green); height: 32px; }
 .model .mcard .note-s { color: #4a5a50; }
 .dlg.tch-dlg { width: min(640px, 96vw); }
 .tch-dlg .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+/* 공개용: 시작 화면 DMZ 탐험 안내 · 교사용 안내 */
+.title-box .dmzinfo { margin-top: 12px; max-width: 560px; padding: 8px 14px; border-radius: 14px; background: rgba(255, 255, 255, .88); color: #1e3326; font-size: clamp(12.5px, 1.35vw, 15px); line-height: 1.5; box-shadow: 0 3px 10px rgba(0, 0, 0, .12); }
+.title-box .dmzinfo b { color: #1e5a30; } .title-box .dmzinfo p { margin: 3px 0 0; }
+.tguide { text-align: left; line-height: 1.6; font-size: 15px; } .tguide h3 { margin: 12px 0 4px; color: #1e5a30; font-size: 17px; } .tguide p { margin: 4px 0; } .tguide ul { margin: 2px 0 6px 20px; padding: 0; }
+.title-btns .t-sub { display: flex; gap: 10px; flex-wrap: wrap; }
+@media (max-height: 640px) { .title-box .dmzinfo { margin-top: 8px; padding: 6px 12px; font-size: 12.5px; line-height: 1.4; } .title-btns { gap: 10px; } }
 
 </style>
 </head>
@@ -1535,7 +1541,7 @@ const MODEL_THINK = [
   ['게임에서처럼 실제 자연을 지키려면 무엇을 할 수 있을까요?', '산이나 강에 갈 때 쓰레기를 가져와요. 야생동물을 만나면 쫓아가거나 만지지 않고 멀리서 조용히 봐요. 정해진 길로만 다녀요.'],
   ['사람의 길과 동물의 길을 함께 생각하면 무엇이 좋아질까요?', '동물이 찻길에서 다치는 일이 줄어요. 사람도 운전할 때 더 안전해요. 사람과 동물이 함께 살 수 있어요.'],
   ['로봇이 할 일과 사람이 할 일은 어떻게 나누면 좋을까요?', '로봇은 위험한 곳을 살펴보고, 쓰레기를 줍고, 위험을 빨리 알려요. 다친 동물을 치료하거나 중요한 결정을 하는 일은 사람이 책임지고 해요.'],
-  ['평화로운 자연을 지키기 위해 우리가 함께 할 수 있는 일은 무엇일까요?', '친구와 다투지 않고 의견을 나누며 자연 보호 약속을 함께 정해요. DMZ처럼 서로 약속을 지키면 생명이 살아날 수 있다는 것을 기억해요.']
+  ['평화로운 자연을 지키기 위해 우리가 함께 할 수 있는 일은 무엇일까요?', '생각이 다른 친구와도 다투지 않고 대화로 의견을 나누며 자연 보호 약속을 함께 정하고 지켜요. 쓰레기 줍기, 정해진 길로 다니기처럼 작은 실천부터 함께해요.']
 ];
 function modelAnswers() {
   overlay(`<h2>📖 모범답안 <small class="note-s">선생님만 보는 화면</small></h2><div class="set-scroll model">
@@ -1544,6 +1550,28 @@ function modelAnswers() {
     <p class="note-s">예시 답은 하나의 본보기예요. 학생이 자기 경험과 까닭을 넣어 말하면 모두 좋은 답이에요.</p></div>
     <div class="btns"><button class="btn" data-k="back">◀ 선생님 모드</button><button class="btn primary" data-k="close" data-focus>닫기</button></div>`, 'wide set-dlg');
   const o = $('#overlay'); o.querySelector('[data-k=back]').onclick = () => { closeOverlay(); teacherOverlay(); }; o.querySelector('[data-k=close]').onclick = () => { closeOverlay(); if (Screens.name === 'title') Screens.go('title'); };
+}
+/* 교사용 안내 (자료 소개 · 권장 수업 운영) */
+function guideOverlay() {
+  overlay(`<h2>📘 교사용 안내</h2><div class="set-scroll tguide">
+<h3>자료 소개 및 활용 안내</h3>
+<p>본 웹앱은 초등학교 4학년 도덕 ‘비무장 지대, 평화와 생명의 땅을 지켜요’ 단원과 연계하여 제작한 교사 자체 개발 보조 학습 자료입니다.</p>
+<p>DMZ의 역사적 의미와 생태적 가치를 이해하고, 평화와 생명 존중의 중요성을 경험하며 생활 속 실천 방법을 생각해 보는 것을 목적으로 합니다.</p>
+<p>게임 속 지도, 로봇, 생태 환경 및 미션은 학생의 이해를 돕기 위해 교육적으로 재구성한 가상의 설정으로 실제 DMZ의 지형이나 출입 환경과는 다릅니다.</p>
+<p>본 자료는 특정 국가의 정치 체제, 정당, 이념 또는 정책에 대한 지지나 반대를 유도하기 위한 자료가 아닙니다.</p>
+<p>교사는 학습 목표와 학생의 발달 수준을 고려하여 필요한 활동을 선택하고, 게임 활동 이후 평화와 생명 존중에 관한 생각 나누기 및 성찰 활동을 진행해 주시기 바랍니다.</p>
+<p>게임 점수, 스테이지 달성 여부, 로봇 업그레이드 및 업적 획득 여부는 학생의 도덕적 성취도를 직접적으로 평가하는 기준이 아닙니다.</p>
+<p>본 자료는 AI 도구를 활용하여 제작한 교육용 콘텐츠이며 일부 이미지와 상황은 실제와 다를 수 있습니다.</p>
+<h3>권장 수업 운영</h3>
+<p><b>1차시: DMZ 가상 탐험</b></p><ul><li>DMZ의 역사적 의미와 생태적 가치 알아보기</li><li>다양한 생물과 자연환경 탐색하기</li><li>평화와 생명 존중의 중요성 생각하기</li></ul>
+<p><b>2~3차시: 로봇과 함께하는 생명 보호 활동</b></p><ul><li>나만의 로봇 만들기</li><li>생명 보호 미션 수행하기</li><li>자연 복원하기</li><li>생활 속 생명 보호 실천 방법 생각하기</li></ul>
+<p>2~3차시는 학급 상황에 따라 한 차시로 통합하여 운영할 수 있습니다.</p>
+<p>모든 게임과 스테이지를 완료할 필요는 없습니다.</p>
+<h3>이 웹앱(로봇 활동)에 대해</h3><ul>
+<li>다섯 게임의 지도, 로봇, 동물의 행동 규칙(예: 생명의 길 퍼즐에서 동물별로 쓰는 통로)은 게임을 위해 단순하게 정한 <b>가상 설정</b>이에요. 실제 생태 사실과 구분해 지도해 주세요.</li>
+<li>기록 저장: 로봇·연구 포인트·진행도 등 게임 기록은 <b>이 기기 브라우저에만</b> 저장되며 서버로 보내지 않습니다. 이름·학교·반 정보를 입력받지 않습니다(로봇 이름만 입력).</li>
+<li>선생님 모드: 시작 화면의 제목 「DMZ 탐험대」를 3초 안에 5번 누르고 PIN을 입력해요. 시연용 연구 포인트 지급, 퍼즐 정답 버튼, 모범답안을 쓸 수 있어요.</li></ul></div><div class="btns"><button class="btn primary" data-k="close" data-focus>닫기</button></div>`, 'tch-dlg set-dlg');
+  $('#overlay [data-k=close]').onclick = () => closeOverlay();
 }
 function helpOverlay() {
   overlay(`<h2>🎮 조작 방법</h2>
@@ -1564,13 +1592,14 @@ Screens.add('title', {
       <div class="title-sky"><img class="t-fly" src="${Assets.url('dragonfly')}" alt=""><img class="t-fly t2" src="${Assets.url('dragonfly')}" alt=""></div>
       <div class="corner">${soundBtnHTML()}<button class="iconbtn" data-k="set" aria-label="설정">⚙️</button></div>
       <div class="title-box">
-        <div class="logo"><span class="l0">민석쌤의</span><span class="l1" data-k="logo">DMZ 탐험대</span><span class="l2">로봇과 함께 생명의 땅을 구하라!</span></div>
+        <div class="logo"><span class="l1" data-k="logo">DMZ 탐험대</span><span class="l2">로봇과 함께 생명의 땅을 구하라!</span></div>
         <p class="story">쓰레기와 위험 때문에 DMZ의 생명들이 힘들어해요.<br><b>나만의 로봇</b>을 만들어 지켜 주세요!</p>
         <div class="title-btns">
           <button class="btn primary huge" data-k="new">${has ? '🔧 새 게임' : '▶ 게임 시작'}</button>
           ${has ? '<button class="btn huge" data-k="cont">⏩ 이어하기</button>' : ''}
-          <button class="btn ghost" data-k="help">🎮 조작 방법</button>
+          <div class="t-sub"><button class="btn ghost" data-k="help">🎮 조작 방법</button><button class="btn ghost" data-k="guide">📘 교사용 안내</button></div>
         </div>
+        <div class="dmzinfo"><b>🧭 DMZ 탐험 안내</b><p>비무장 지대(DMZ)는 분단의 역사와 아픔을 간직한 곳이자 다양한 생물이 살아가는 소중한 자연환경입니다. 이 게임은 평화와 생명 존중의 가치를 배우기 위해 만든 가상 체험 활동입니다. 실제 DMZ는 출입이 제한되어 있으며 위험한 지역이 있으므로 허가 없이 들어가서는 안 됩니다.</p></div>
       </div>
       <div class="title-robot"><canvas width="460" height="460" aria-label="로봇 그림"></canvas></div>
       <img class="t-fish" src="${Assets.url('fish')}" alt="">
@@ -1585,6 +1614,7 @@ Screens.add('title', {
       if (v === 'sound') { Store.data.settings.sound = !Store.data.settings.sound; SFX.vol(); Store.save(); k.outerHTML = soundBtnHTML(); }
       if (v === 'set') settingsOverlay();
       if (v === 'help') helpOverlay();
+      if (v === 'guide') guideOverlay();
       if (v === 'cont') Screens.go(Store.data.last && Store.data.last !== 'title' && Store.data.last !== 'garage' ? Store.data.last : 'map');
       if (v === 'new') {
         if (!has) { Screens.go('garage', { fresh: true }); return; }
@@ -2977,11 +3007,11 @@ const CODEX = {
     { id: 'goral', n: '산양', img: 'a3-goral', where: '생명 구조대 · 생명의 길', t: '바위가 많은 험한 산에서 사는 멸종 위기 동물이에요. 발굽이 바위를 잘 붙잡아요.', care: '바위 숲에 들어가지 말고 멀리서 지켜봐요.' },
     { id: 'deer', n: '고라니', img: 'a3-deer2', where: '생명 구조대 · 생명의 길', t: '수컷도 뿔이 없고, 긴 송곳니가 있어요. 물가 풀숲을 좋아해요.', care: '찻길에 동물 통로를 만들어 주면 안전하게 건너요.' },
     { id: 'hare', n: '멧토끼', img: 'a3-hare', where: '생명 구조대', t: '귀가 길고 뒷다리가 튼튼해 아주 빨리 뛰어요.', care: '놀라지 않게 조용히 지나가요.' },
-    { id: 'otter', n: '수달', img: 'a3-otter2', where: '생명의 길 · 나만의 DMZ', t: '물속에서 헤엄을 잘 치는 천연기념물이에요. 깨끗한 하천에서만 살아요.', care: '하천에 쓰레기를 버리지 않아요.' },
+    { id: 'otter', n: '수달', img: 'a3-otter2', where: '생명의 길 · 나만의 DMZ', t: '물속에서 헤엄을 잘 치는 천연기념물이에요. 물고기가 많은 하천과 물가에서 살아요.', care: '하천에 쓰레기를 버리지 않아요.' },
     { id: 'boar', n: '멧돼지', img: 'a3-boar', where: '생명의 길', t: '코로 땅을 파서 먹이를 찾아요. 숲의 흙을 뒤섞어 줘요.', care: '마주치면 가까이 가지 말고 천천히 물러나요.' },
     { id: 'fish', n: '물고기', img: 'fish', where: '하천 대청소', t: '맑은 물에서 무리 지어 헤엄쳐요.', care: '물고기 곁에서는 천천히 움직여요.' },
     { id: 'frog', n: '개구리', img: 'frog', where: '하천 대청소', t: '물과 땅을 오가며 살아요. 피부로 숨을 쉬어서 물이 깨끗해야 해요.', care: '습지를 지켜 주세요.' },
-    { id: 'dragonfly', n: '잠자리', img: 'dragonfly', where: '하천 대청소', t: '애벌레 때는 물속에서 살아요. 잠자리가 많으면 물이 깨끗하다는 뜻이에요.', care: '물가 풀을 함부로 뽑지 않아요.' },
+    { id: 'dragonfly', n: '잠자리', img: 'dragonfly', where: '하천 대청소', t: '애벌레 때는 물속에서 살아요. 잠자리가 많으면 물가가 건강하다는 신호예요.', care: '물가 풀을 함부로 뽑지 않아요.' },
     { id: 'mallard', n: '청둥오리', img: 'mallard', where: '하천 대청소', t: '수컷 머리가 초록빛으로 반짝여요.', care: '먹이를 함부로 던지지 않아요.' },
     { id: 'mandarin', n: '원앙', img: 'mandarin', where: '하천 대청소', t: '수컷의 깃털이 알록달록한 천연기념물이에요.', care: '물가 나무를 지켜요. 나무 구멍에 둥지를 지어요.' },
     { id: 'kingfisher', n: '물총새', img: 'kingfisher', where: '하천 대청소', t: '물속으로 쏜살같이 뛰어들어 물고기를 잡아요.', care: '물고기가 사는 맑은 하천을 지켜요.' },
@@ -3524,7 +3554,7 @@ const FR = {
   CLEAR: [{ x: 640, y: 470, rx: 150, ry: 62 }, { x: 1050, y: 610, rx: 150, ry: 70 }, { x: 870, y: 640, rx: 90, ry: 45 }, { x: 290, y: 520, rx: 90, ry: 42 }],
   HALF: 78,   // 길 반폭(로봇 중심이 다닐 수 있는 범위)
   DANGER: [{ x: 250, y: 410 }, { x: 870, y: 372 }, { x: 1040, y: 85 }, { x: 610, y: 775 }, { x: 1250, y: 800 }, { x: 70, y: 580 }, { x: 1530, y: 240 }],
-  STATION: [{ x: 150, y: 232, n: '서쪽 감시 초소' }, { x: 170, y: 860, n: '남쪽 산림 사무소' }, { x: 1405, y: 452, n: '동쪽 감시 초소' }, { x: 1420, y: 55, n: '북쪽 감시 초소' }],
+  STATION: [{ x: 150, y: 232, n: '서쪽 산불 감시탑' }, { x: 170, y: 860, n: '남쪽 산림 사무소' }, { x: 1405, y: 452, n: '동쪽 산불 감시탑' }, { x: 1420, y: 55, n: '북쪽 산불 감시탑' }],
   MOVE: { wheel: { sp: 335, grass: 0.8 }, legs: { sp: 285, grass: 1 }, track: { sp: 305, grass: 0.95 } },
   SCAN: { thermal: 560, camera: 450, claw: 380 },
   GATES: [{ x: 500, y: 460 }, { x: 960, y: 222 }, { x: 1180, y: 400 }, { x: 330, y: 640 }],   // STAGE 4·5: 막혔다 열리는 길목(늘 다시 열려요)
@@ -4147,7 +4177,7 @@ const PATHLIB = (() => {
   const GRASS = ['st', 'cv', 'tj', 'x'], ROADP = ['over', 'tunnel'];
   const INFO = { st: ['➖', '곧은 길'], cv: ['↪', '굽은 길'], tj: ['⊤', '세 갈래'], x: ['✚', '네 갈래'], over: ['🌉', '생태 육교'], tunnel: ['🕳️', '생태 터널'], bridge: ['🪵', '나무 다리'], path: ['🟫', '흙길'] };
   const ANI_OK = { goral: { tunnel: 0 }, otter: { over: 0 } };   // 0 = 이 동물은 못 써요
-  const WHY = { goral: '산양은 어두운 터널을 꺼려요 → 🌉 생태 육교로!', otter: '수달은 높은 육교보다 물가와 이어진 🕳️ 생태 터널을 써요' };
+  const WHY = { goral: '이 퍼즐에서 산양은 🌉 생태 육교로 건너요', otter: '이 퍼즐에서 수달은 🕳️ 생태 터널로 건너요' };
   const ch = (G, c, r) => (r < 0 || r >= G.length || c < 0 || c >= G.length) ? 'X' : G[r][c];
   const kind = (G, c, r) => { const k = ch(G, c, r); return k === 'X' ? 'out' : k === 'C' ? 'cross' : (k === 'T' || k === 'R') ? 'block' : k === 'W' ? 'water' : k === '=' ? 'road' : 'grass'; };
   /* 찻길·개울 칸의 "건너는 방향": 찻길이 가로로 이어지면 세로(5)로만, 세로로 이어지면 가로(10)로만 건너요 */
@@ -4272,8 +4302,8 @@ Screens.add('path', {
       load(0);
       const dir = list.some(p => p.dir);
       Kit.ready(G, { id: 'path', ic: '🌉', title: CP ? '내가 만든 퍼즐' : '생명의 길', art: 'bg-path-map', goal: CP ? `<b>${CP.name || '내 퍼즐'}</b>: 동물이 모두 집에 가게 길을 이어요!` : M.stage === 'E' ? '퍼즐을 <b>계속</b> 풀어요! 풀 때마다 시간 추가(+20초에서 점점 줄어요)' : `<b>${M.size}×${M.size}</b> 퍼즐 3개: 동물이 모두 집에 가게 길을 이어요!`,
-        sub: dir ? '조각마다 길 방향이 있어요: 놓은 칸을 한 번 더 누르면 돌아가요 · 🌉 육교/🕳️ 터널은 찻길에 · 🪵 다리는 개울에 · 산양은 육교, 수달은 터널을 써요'
-          : '찻길에는 🌉 생태 육교 · 개울에는 🪵 나무 다리 · 🚶 횡단보도는 사람 길 · 조각 수가 정해져 있어요',
+        sub: dir ? '조각마다 길 방향이 있어요: 놓은 칸을 한 번 더 누르면 돌아가요 · 🌉 육교/🕳️ 터널은 찻길에 · 🪵 다리는 개울에 · 이 퍼즐에서는 동물이 안전하게 이동할 수 있도록 정해진 통로를 이용해요(산양은 육교, 수달은 터널)'
+          : '찻길에는 🌉 생태 육교 · 개울에는 🪵 나무 다리 · 🚶 횡단보도는 사람 길 · 조각 수가 정해져 있어요 · 이 퍼즐에서는 동물이 정해진 통로를 이용해요',
         howto: dir ? [['🧩', '조각 고르기'], ['👆', '놓기 · 한 번 더 = 돌리기'], ['🧽', '치우기'], ['▶', '점검 출발']] : [['👆', '칸 눌러 놓기·치우기'], ['💡', '막히면 힌트'], ['▶', '점검 출발']], bestFmt: (b, n) => n === 'E' ? `${b.solved}개` : `${(b.score || 0).toLocaleString()}점` });
     }
     function load(i) {
