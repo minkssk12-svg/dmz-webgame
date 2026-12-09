@@ -3600,10 +3600,12 @@ Screens.add('fire', {
         return;
       }
       if (S.final && !S.final.done) { SFX.play('miss'); say('⚠️ 마지막 안전 구역을 먼저 지켜요!', 1.2); return; }
+      if (S.ph >= 4) return;   // 이미 신고했어요(연타해도 점수는 한 번만)
       if (S.ph >= 2 && S.station && Math.hypot(S.station.x - b.x, S.station.y - b.y) < 110) report();
       else { SFX.play('miss'); say('신고 장소(📢)까지 가요', 1.2); }
     }
     function report() {
+      if (S.ph >= 4 || S.st !== 'play') return;
       const sec = Math.round(S.roundT), bonus = Math.max(0, 40 - sec) * 20; S.score += 500 + bonus; S.done++; S.times.push(sec);
       pop(S.station.x, S.station.y - 100, `+${500 + bonus} 신고 완료!`, '#9ff3ff', 1.2); SFX.play('clear'); burst(S.station.x, S.station.y - 40, 30, ['#ffe066', '#fff', '#9ff3ff']);
       const D = S.danger; S.zones.forEach(z => { z.out = 1; }); S.zones = []; D.out = 1; Kit.banner(G, `📢 신고 완료! 🚒 산불 대원이 출동해 숲을 지켰어요 (${sec}초)`, 2400);
@@ -4259,6 +4261,7 @@ Screens.add('path', {
     const pid = () => P.id;   // 퍼즐 번호(퍼즐별 기록 저장)
     const rec = () => P.id ? (Store.data.puzzles[P.id] = Store.data.puzzles[P.id] || {}) : {};
     function saveLay() { if (!P.id || CP) return; const R0 = rec(); R0.lay = Object.entries(S.grid).map(([k, v]) => { const [c, r] = k.split(',').map(Number); return [c, r, v.t, v.r || 0]; }); Store.save(); }
+    function saveHint() { if (!P.id || CP) return; rec().hintN = S.hintN; Store.save(); }
     function newGame() {
       G.newRound(); stageN = CP ? 0 : Kit.stage('path'); M = CP ? { stage: 'C', n: '내가 만든 퍼즐', size: CP.grid.length, hints: 3 } : Kit.cfg('path', stageN);
       const base = CP ? [Object.assign({ id: null }, CP)] : PUZZLES[stageN].map((p, i) => Object.assign({ id: `${stageN}-${i}` }, p));
@@ -4276,7 +4279,8 @@ Screens.add('path', {
     function load(i) {
       S.li = i; P = S.list[i % S.list.length]; S.grid = {}; S.hist = []; S.fails = 0; S.hint = null; S.hintN = 0; S.run = null; S.erase = false;
       S.gTool = P.dir ? (L.GRASS.find(t => P.pieces[t] > 0) || 'st') : 'path'; S.rTool = P.pieces.over > 0 ? 'over' : 'tunnel';
-      const sv = P.id && Store.data.puzzles[P.id]; if (sv && sv.lay && !sv.stars) sv.lay.forEach(([c, r, t, rot]) => { if (P.pieces[t] > 0) S.grid[key(c, r)] = { t, r: rot }; });   // 풀던 판 이어서
+      const sv = P.id && Store.data.puzzles[P.id]; if (sv && !sv.stars) S.hintN = Math.min(M.hints, sv.hintN | 0);   // 쓴 힌트 수도 퍼즐별로 기억(나갔다 와도 다시 생기지 않아요)
+      if (sv && sv.lay && !sv.stars) sv.lay.forEach(([c, r, t, rot]) => { if (P.pieces[t] > 0) S.grid[key(c, r)] = { t, r: rot }; });   // 풀던 판 이어서
       S.anim = P.an.map(a => ({ a, c: a.from[0], r: a.from[1], route: null, k: 0, done: false, wait: false }));
       S.cur = { c: P.an[0].from[0], r: P.an[0].from[1], mv: 0 }; const p = cellCenter(S.cur.c, S.cur.r); S.cur.x = p.x; S.cur.y = p.y;
       $('#hLv', app).textContent = CP ? '내 퍼즐' : M.stage === 'E' ? `${S.solved + 1}번째 퍼즐` : `퍼즐 ${i + 1} / ${S.list.length}`; $('#hName', app).textContent = `🌉 ${P.grid.length}×${P.grid.length} · 동물 ${P.an.length}마리${P.dir ? ' · 방향 조각' : ''}`;
@@ -4334,13 +4338,13 @@ Screens.add('path', {
     }
     function undo() { const h = S.hist.pop(); if (!h) return; if (h[1]) S.grid[h[0]] = h[1]; else delete S.grid[h[0]]; saveLay(); SFX.play('pick'); tray(); }
     function answer() {   // 선생님 모드 「퍼즐 정답 버튼」: 해답 조각을 모두 놓아 보여 줘요(점검 출발은 직접)
-      if (S.run || S.st !== 'play') return; S.hist.push(['*', null]); S.grid = {}; P.sol.forEach(([c, r, t, rot]) => { S.grid[key(c, r)] = { t, r: rot }; }); S.hist = []; S.hint = null; S.erase = false; S.hintsUsed += M.hints; saveLay();
+      if (S.run || S.st !== 'play') return; S.hist.push(['*', null]); S.grid = {}; P.sol.forEach(([c, r, t, rot]) => { S.grid[key(c, r)] = { t, r: rot }; }); S.hist = []; S.hint = null; S.erase = false; S.hintN = M.hints; S.hintsUsed += M.hints; saveLay(); saveHint();
       SFX.play('beep'); say('📖 정답이에요! ▶ 점검 출발을 눌러 동물이 가는 길을 확인해요', 2.6); tray();
     }
     function hint() {   // 해답에서 아직 안 놓은 칸을 하나씩 알려 줘요(잘못 놓은 칸이 있으면 그것부터)
       if (S.hintN >= M.hints || S.run) return; const sol = {}; P.sol.forEach(([c, r, t, rot]) => { sol[key(c, r)] = { t, r: rot }; });
       const same = (a, b) => a.t === b.t && (!P.dir || L.maskOf(a) === L.maskOf(b));
-      const wrong = Object.keys(S.grid).find(k => !sol[k]), turned = Object.keys(S.grid).find(k => sol[k] && !same(S.grid[k], sol[k])); S.hintN++; S.hintsUsed++;
+      const wrong = Object.keys(S.grid).find(k => !sol[k]), turned = Object.keys(S.grid).find(k => sol[k] && !same(S.grid[k], sol[k])); S.hintN++; S.hintsUsed++; saveHint();
       if (wrong) { const [c, r] = wrong.split(',').map(Number); S.hint = [c, r, 'wrong']; say('💡 이 칸은 해답 길이 아니에요(치워 봐요)', 2.2); }
       else if (turned) { const [c, r] = turned.split(',').map(Number), w = sol[turned]; S.hint = [c, r, 'go']; say(S.grid[turned].t === w.t ? '💡 이 칸 조각의 방향을 돌려 봐요' : `💡 이 칸에는 ${L.INFO[w.t][1]} 조각이 맞아요`, 2.2); }
       else { const nx = P.sol.find(([c, r]) => !S.grid[key(c, r)]); if (nx) { S.hint = [nx[0], nx[1], 'go']; if (P.dir && L.GRASS.includes(nx[2])) S.gTool = nx[2]; S.erase = false; say(P.dir ? `💡 반짝이는 칸에 ${L.INFO[nx[2]][1]}을(를) 놓아 봐요` : '💡 반짝이는 칸에 놓아 봐요', 2.2); } }
@@ -4374,7 +4378,7 @@ Screens.add('path', {
     function solved() {
       const used = Object.keys(S.grid).length, minB = used <= P.par, st = 1 + (minB ? 1 : 0) + (minB && S.fails === 0 && S.hintN === 0 ? 1 : 0);
       S.stars[S.li] = st; S.solved++;
-      if (P.id) { const R0 = rec(); R0.stars = Math.max(R0.stars || 0, st); R0.best = Math.min(R0.best || 99, used); delete R0.lay; Store.save(); }
+      if (P.id) { const R0 = rec(); R0.stars = Math.max(R0.stars || 0, st); R0.best = Math.min(R0.best || 99, used); delete R0.lay; delete R0.hintN; Store.save(); }
       Ach.ev('path', { solved: 1, animals: P.an.length, under: used < P.par, hint: S.hintN > 0, maker: !!CP && CP.mine });
       P.an.forEach(a => Codex.see('life', a.a, '생명의 길: 생태 통로로 집에 감')); Codex.see('nature', 'habitat', '생명의 길'); Object.values(S.grid).forEach(v => { if (['over', 'bridge', 'tunnel'].includes(v.t)) Codex.see('nature', v.t, '생명의 길'); });
       S.score += 500 + st * 200 + (used < P.par ? 300 : 0) + P.grid.length * 50; S.run = null; tray(); SFX.play('clear');
