@@ -860,7 +860,7 @@ const DEFAULT_SAVE = () => ({
   best: {},                             // { river: { score, combo, trash } }
   restore: { river: 0, rescue: 0, fire: 0, race: 0, path: 0, stickers: [] },  // 미션별 0 아직 · 1 조금 회복 · 2 활짝 회복(가장 좋았던 상태만 남겨요)
   rewards: [],                          // 얻은 동물 스티커 id
-  settings: { sound: true, volume: 0.7, mode: 'normal', modes: {}, unlockAll: false, stageAll: false, play: 'class', stage: {},
+  settings: { sound: true, volume: 0.7, mode: 'normal', modes: {}, unlockAll: false, stageAll: false, achAll: false, codexAll: false, play: 'class', stage: {},
     music: true, sfx: true, fx: 'normal', lowSpec: false, night: 0.55, minimap: true, joySize: 1, joySide: 'left', quickCount: false,   // ALPHA 5 설정
     rpMul: 1, upgrades: true, labClass: true, makerClass: true, endlessClass: false, raceMode: 'ai' },   // play: 'class' 수업 모드 · 'free' 자유 도전(무한 모드)   // mode: 하천 · modes: 다른 미션별 난이도
   skins: [],                            // 열린 로봇 스킨(기본 6색은 처음부터 열려 있어요)
@@ -1503,6 +1503,8 @@ function teacherOverlay() {
       <div class="set-grid">
         <span>모든 로봇 스킨</span>${L('unlockAll', '🔓 열림', '🔒 잠김')}
         <span>모든 스테이지</span>${L('stageAll', '🔓 STAGE 1~5 열림', '🔒 차례대로 열기')}
+        <span>모든 업적</span>${L('achAll', '🔓 열림', '🔒 잠김')}
+        <span>모든 생명체 <small class="note-s">도감 · 나만의 DMZ</small></span>${L('codexAll', '🔓 열림', '🔒 잠김')}
         <span>수업 / 자유</span><button class="btn ${s.play === 'free' ? 'warn' : ''}" data-h="play">${s.play === 'free' ? '🎮 자유 도전(∞ 열림)' : '🏫 수업 모드'}</button>
         <span>수업 모드에서 허용</span><span class="seg">${[['endlessClass', '∞ 무한'], ['labClass', '🔬 연구소'], ['makerClass', '🧩 퍼즐 제작']].map(([k, n]) => `<button class="chip ${s[k] !== false && (k !== 'endlessClass' || s[k]) ? 'on' : ''}" data-cls="${k}">${n}</button>`).join('')}</span>
         <span>로봇 업그레이드</span><button class="tog ${s.upgrades !== false ? 'on' : ''}" data-up="1">${s.upgrades !== false ? '켜짐' : '꺼짐(모두 기본 성능)'}</button>
@@ -1516,7 +1518,7 @@ function teacherOverlay() {
       <button class="btn" data-k="wipe">🗑 학생 기록 지우기(한 번 더 확인해요)</button>`;
     bindSeg(o.querySelector('#tch'));
     o.querySelectorAll('[data-h]').forEach(b => b.onclick = (() => { const k = b.dataset.h; if (k === 'play') { s.play = s.play === 'free' ? 'class' : 'free'; b.textContent = s.play === 'free' ? '🎮 자유 도전(∞ 열림)' : '🏫 수업 모드'; b.classList.toggle('warn', s.play === 'free'); }
-      else { s[k] = !s[k]; b.classList.toggle('warn', s[k]); b.textContent = k === 'unlockAll' ? (s[k] ? '🔓 열림' : '🔒 잠김') : (s[k] ? '🔓 STAGE 1~5 열림' : '🔒 차례대로 열기'); } Store.save(); SFX.play('click'); toast('바꿨어요(기록은 그대로)'); }));
+      else { s[k] = !s[k]; b.classList.toggle('warn', s[k]); b.textContent = k !== 'stageAll' ? (s[k] ? '🔓 열림' : '🔒 잠김') : (s[k] ? '🔓 STAGE 1~5 열림' : '🔒 차례대로 열기'); } Store.save(); SFX.play('click'); toast('바꿨어요(기록은 그대로)'); }));
     o.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { const k = b.dataset.cls, on = k === 'endlessClass' ? !s[k] : s[k] === false; s[k] = on; b.classList.toggle('on', on); done(); SFX.play('click'); });
     o.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const d = Store.data, v = b.dataset.rp; d.rp = v === 'max' ? Math.max(d.rp | 0, 999999) : Math.min(999999, (d.rp | 0) + +v); Store.save(); SFX.play('power-up');
       o.querySelector('#rpNow').textContent = `지금 🔬 ${(d.rp | 0).toLocaleString()} RP`; toast(`연구 포인트 ${(d.rp | 0).toLocaleString()} RP`); });
@@ -1596,7 +1598,7 @@ Screens.add('title', {
         <div class="title-btns">
           <button class="btn primary huge" data-k="new">${has ? '🔧 새 게임' : '▶ 게임 시작'}</button>
           ${has ? '<button class="btn huge" data-k="cont">⏩ 이어하기</button>' : ''}
-          <div class="t-sub"><button class="btn ghost" data-k="help">🎮 조작 방법</button><button class="btn ghost" data-k="guide">📘 교사용 안내</button></div>
+          <div class="t-sub"><button class="btn ghost" data-k="help">🎮 조작 방법</button></div>
         </div>
         <div class="dmzinfo"><b>🧭 DMZ 탐험 안내</b><p>비무장 지대(DMZ)는 분단의 역사와 아픔을 간직한 곳이자 다양한 생물이 살아가는 소중한 자연환경입니다. 이 게임은 평화와 생명 존중의 가치를 배우기 위해 만든 가상 체험 활동입니다. 실제 DMZ는 출입이 제한되어 있으며 위험한 지역이 있으므로 허가 없이 들어가서는 안 됩니다.</p></div>
       </div>
@@ -1613,7 +1615,7 @@ Screens.add('title', {
       if (v === 'sound') { Store.data.settings.sound = !Store.data.settings.sound; SFX.vol(); Store.save(); k.outerHTML = soundBtnHTML(); }
       if (v === 'set') settingsOverlay();
       if (v === 'help') helpOverlay();
-      if (v === 'guide') guideOverlay();
+      
       if (v === 'cont') Screens.go(Store.data.last && Store.data.last !== 'title' && Store.data.last !== 'garage' ? Store.data.last : 'map');
       if (v === 'new') {
         if (!has) { Screens.go('garage', { fresh: true }); return; }
@@ -1921,8 +1923,8 @@ Screens.add('map', {
       </div>
       <nav class="map-menu" aria-label="메뉴">
         ${labOK ? `<button class="mbtn" data-k="lab"><span>🔬</span><b>연구소</b></button>` : ''}
-        <button class="mbtn" data-k="codex"><span>📖</span><b>도감</b><small>${Codex.got()}/${Codex.total()}</small></button>
-        <button class="mbtn ${newAch ? 'new' : ''}" data-k="ach"><span>🏅</span><b>업적</b><small>${Ach.count()}/${ACH.length}</small></button>
+        <button class="mbtn" data-k="codex"><span>📖</span><b>도감</b><small>${Codex.shown()}/${Codex.total()}</small></button>
+        <button class="mbtn ${newAch ? 'new' : ''}" data-k="ach"><span>🏅</span><b>업적</b><small>${Ach.shown()}/${ACH.length}</small></button>
         ${(d.settings.makerClass !== false || Kit.free()) ? `<button class="mbtn" data-k="maker"><span>🧩</span><b>퍼즐 제작</b></button>` : ''}
       </nav>
       <nav class="map-side">
@@ -3033,6 +3035,9 @@ const CODEX = {
 };
 const Codex = {
   has(kind, id) { return !!((Store.data.codex || {})[kind + ':' + id]); },
+  /* 화면 표시용: 선생님 모드 「모든 생명체」를 켜면 열려 보여요(실제 기록·업적 판정은 has·count·got 그대로) */
+  open(kind, id) { return !!Store.data.settings.codexAll || this.has(kind, id); },
+  shown(kind) { return (kind ? [kind] : ['life', 'nature', 'rare']).reduce((a, k) => a + CODEX[k].filter(e => this.open(k, e.id)).length, 0); },
   see(kind, id, where) {
     const d = Store.data, key = kind + ':' + id; if (!CODEX[kind] || !CODEX[kind].some(x => x.id === id)) return false;
     if (d.codex[key]) return false; d.codex[key] = { at: Date.now(), where: where || '' }; Store.save();
@@ -3106,6 +3111,8 @@ const ACH = [
 ];
 const Ach = {
   has(id) { return !!(Store.data.ach || {})[id]; },
+  open(id) { return !!Store.data.settings.achAll || this.has(id); },   // 화면 표시용: 선생님 모드 「모든 업적」
+  shown() { return ACH.filter(a => this.open(a.id)).length; },
   give(id) {
     if (this.has(id) || !ACH.some(a => a.id === id)) return false; const a = ACH.find(x => x.id === id);
     Store.data.ach[id] = Date.now(); Store.save(); Notice.roundAch.push(a); Notice.show(`🏅 업적 달성: <b>${a.n}</b>`, 'ach');
@@ -3188,10 +3195,10 @@ Screens.add('codex', {
     const draw = () => {
       const L = CODEX[tab];
       app.innerHTML = `<div class="bgimg" style="background-image:url(${Assets.url('bg-after')})"></div>
-        <header class="topbar"><button class="iconbtn" data-k="map" aria-label="임무 지도">🗺️</button><div class="tb-title">📖 생태 도감 <small class="tb-sub">${Codex.got()} / ${Codex.total()} 발견</small></div><div class="tb-right"></div></header>
-        <div class="codex"><div class="cx-tabs">${[['life', '🦌 생명'], ['nature', '🌿 자연'], ['rare', '✨ 특별 수거품']].map(([k, n]) => `<button class="btn ${k === tab ? 'primary' : ''}" data-tab="${k}">${n} ${Codex.count(k)}/${CODEX[k].length}</button>`).join('')}</div>
-        <div class="cx-grid">${L.map(e => { const h = Codex.has(tab, e.id), rec = h ? Store.data.codex[tab + ':' + e.id] : null;
-          return `<button class="cx-card ${h ? 'on' : 'off'}" data-cx="${e.id}">${e.img ? `<img src="${Assets.url(e.img)}" alt="" style="${h ? (e.tint ? 'filter:' + e.tint : '') : 'filter:brightness(0) opacity(.35)'}">` : `<span class="cx-star">${h ? '✦' : '?'}</span>`}<b>${h ? e.n : '???'}</b>${h ? `<small>${new Date(rec.at).toLocaleDateString('ko-KR')}</small>` : '<small>아직 못 만났어요</small>'}</button>`; }).join('')}</div>
+        <header class="topbar"><button class="iconbtn" data-k="map" aria-label="임무 지도">🗺️</button><div class="tb-title">📖 생태 도감 <small class="tb-sub">${Codex.shown()} / ${Codex.total()} 발견</small></div><div class="tb-right"></div></header>
+        <div class="codex"><div class="cx-tabs">${[['life', '🦌 생명'], ['nature', '🌿 자연'], ['rare', '✨ 특별 수거품']].map(([k, n]) => `<button class="btn ${k === tab ? 'primary' : ''}" data-tab="${k}">${n} ${Codex.shown(k)}/${CODEX[k].length}</button>`).join('')}</div>
+        <div class="cx-grid">${L.map(e => { const h = Codex.open(tab, e.id), rec = h ? Store.data.codex[tab + ':' + e.id] : null;
+          return `<button class="cx-card ${h ? 'on' : 'off'}" data-cx="${e.id}">${e.img ? `<img src="${Assets.url(e.img)}" alt="" style="${h ? (e.tint ? 'filter:' + e.tint : '') : 'filter:brightness(0) opacity(.35)'}">` : `<span class="cx-star">${h ? '✦' : '?'}</span>`}<b>${h ? e.n : '???'}</b>${h ? `<small>${rec ? new Date(rec.at).toLocaleDateString('ko-KR') : '선생님이 열었어요'}</small>` : '<small>아직 못 만났어요</small>'}</button>`; }).join('')}</div>
         <p class="cx-note">게임 속에서 생명을 지키는 행동을 하면 저절로 등록돼요. 퀴즈는 없어요.</p></div>`;
     };
     draw();
@@ -3199,8 +3206,8 @@ Screens.add('codex', {
       const t = e.target.closest('[data-k],[data-tab],[data-cx]'); if (!t) return; SFX.play('click');
       if (t.dataset.k === 'map') Screens.go('map');
       if (t.dataset.tab) { tab = t.dataset.tab; draw(); }
-      if (t.dataset.cx) { const E = CODEX[tab].find(x => x.id === t.dataset.cx), h = Codex.has(tab, E.id), rec = h && Store.data.codex[tab + ':' + E.id];
-        overlay(h ? `<div class="cx-detail">${E.img ? `<img src="${Assets.url(E.img)}" alt="" style="${E.tint ? 'filter:' + E.tint : ''}">` : '<span class="cx-star big">✦</span>'}<h2>${E.n}</h2><p>${E.t}</p><p class="cx-care">💚 ${E.care}</p><p class="cx-where">📍 ${E.where}${rec.where ? ' · 처음 발견: ' + esc(rec.where) : ''} · ${new Date(rec.at).toLocaleString('ko-KR')}</p><div class="btns"><button class="btn primary" data-focus onclick="closeOverlay()">닫기</button></div></div>`
+      if (t.dataset.cx) { const E = CODEX[tab].find(x => x.id === t.dataset.cx), h = Codex.open(tab, E.id), rec = h && Store.data.codex[tab + ':' + E.id];
+        overlay(h ? `<div class="cx-detail">${E.img ? `<img src="${Assets.url(E.img)}" alt="" style="${E.tint ? 'filter:' + E.tint : ''}">` : '<span class="cx-star big">✦</span>'}<h2>${E.n}</h2><p>${E.t}</p><p class="cx-care">💚 ${E.care}</p><p class="cx-where">📍 ${E.where}${rec ? (rec.where ? ' · 처음 발견: ' + esc(rec.where) : '') + ' · ' + new Date(rec.at).toLocaleString('ko-KR') : ''}</p><div class="btns"><button class="btn primary" data-focus onclick="closeOverlay()">닫기</button></div></div>`
           : `<div class="cx-detail"><span class="cx-star big">?</span><h2>아직 발견하지 못했어요</h2><p>📍 힌트: ${E.where}</p><div class="btns"><button class="btn primary" data-focus onclick="closeOverlay()">닫기</button></div></div>`, 'small'); }
     });
   }
@@ -3211,9 +3218,9 @@ Screens.add('ach', {
   enter(app, sc) {
     const groups = ['river', 'rescue', 'fire', 'race', 'path', 'all'];
     app.innerHTML = `<div class="bgimg" style="background-image:url(${Assets.url('bg-map')})"></div>
-      <header class="topbar"><button class="iconbtn" data-k="map" aria-label="임무 지도">🗺️</button><div class="tb-title">🏅 업적 <small class="tb-sub">${Ach.count()} / ${ACH.length}</small></div><div class="tb-right"></div></header>
-      <div class="achs">${groups.map(gk => `<section><h3>${gk === 'all' ? '🌏 종합' : GAME_IC[gk] + ' ' + GAME_NAME[gk]}</h3><div class="ach-grid">${ACH.filter(a => a.g === gk).map(a => { const h = Ach.has(a.id);
-        return `<div class="ach ${h ? 'on' : ''} ${a.hard ? 'hard' : ''}"><span>${h ? '🏅' : '🔒'}</span><b>${a.n}</b><small>${a.t}</small>${h ? `<em>${new Date(Store.data.ach[a.id]).toLocaleDateString('ko-KR')}</em>` : ''}</div>`; }).join('')}</div></section>`).join('')}</div>`;
+      <header class="topbar"><button class="iconbtn" data-k="map" aria-label="임무 지도">🗺️</button><div class="tb-title">🏅 업적 <small class="tb-sub">${Ach.shown()} / ${ACH.length}</small></div><div class="tb-right"></div></header>
+      <div class="achs">${groups.map(gk => `<section><h3>${gk === 'all' ? '🌏 종합' : GAME_IC[gk] + ' ' + GAME_NAME[gk]}</h3><div class="ach-grid">${ACH.filter(a => a.g === gk).map(a => { const h = Ach.open(a.id);
+        return `<div class="ach ${h ? 'on' : ''} ${a.hard ? 'hard' : ''}"><span>${h ? '🏅' : '🔒'}</span><b>${a.n}</b><small>${a.t}</small>${h ? `<em>${Ach.has(a.id) ? new Date(Store.data.ach[a.id]).toLocaleDateString('ko-KR') : '선생님이 열었어요'}</em>` : ''}</div>`; }).join('')}</div></section>`).join('')}</div>`;
     sc.on(app, 'click', e => { const t = e.target.closest('[data-k]'); if (!t) return; SFX.play('click'); if (t.dataset.k === 'map') Screens.go('map'); });
   }
 });
@@ -4733,13 +4740,14 @@ Screens.add('restore', {
     }
     /* ----- 스티커 ----- */
     let sel = null;
+    const own = k => !!STICKERS[k] && (!!d.settings.codexAll || d.rewards.includes(k));   // 선생님 모드 「모든 생명체」를 켜면 모두 놓을 수 있어요
     const placedOf = id => d.restore.stickers.find(s => s.id === id);
     function renderPlaced() {
-      placedEl.innerHTML = d.restore.stickers.map(s => { const sk = STICKERS[s.id]; if (!sk) return '';
+      placedEl.innerHTML = d.restore.stickers.map(s => { const sk = STICKERS[s.id]; if (!sk || !own(s.id)) return '';
         return `<img class="stk on-scene ${s.id}" data-id="${s.id}" src="${Assets.url(s.id)}" alt="${sk.n}" style="left:${s.x}%;top:${s.y}%;width:${sk.w / RS_W * 100}%">`; }).join('');
     }
     function renderTray() {
-      const have = d.rewards.filter(k => STICKERS[k]);
+      const have = d.settings.codexAll ? Object.keys(STICKERS) : d.rewards.filter(k => STICKERS[k]);
       $('.stk-tray', app).innerHTML = have.length ? `<b>🎁 내 친구·장식</b>${have.map(k => `<button class="stk-b ${placedOf(k) ? 'used' : ''} ${sel === k ? 'sel' : ''}" data-stk="${k}"><img src="${Assets.url(k)}" alt=""><small>${STICKERS[k].n}</small></button>`).join('')}`
         : '<b>🎁 미션을 하면 동물 친구와 장식이 생겨요</b>';
     }
@@ -4769,7 +4777,7 @@ Screens.add('restore', {
     });
     /* 활동 마무리 · 특별 엔딩 */
     function finishDay() {
-      const doneList = RS_AREAS.filter(a => d.done[a.id]), animals = d.restore.stickers.length;
+      const doneList = RS_AREAS.filter(a => d.done[a.id]), animals = d.restore.stickers.filter(x => own(x.id)).length;
       if (doneList.length === RS_AREAS.length) return ending();
       overlay(`<div class="finish-card">${doneList.length ? `<h1 class="res-clear">MISSION COMPLETE!</h1><p class="goal-line">${doneList.map(a => a.ic + ' ' + a.n).join(' · ')}을(를) 되살렸어요!</p>` : '<h1 class="res-up" style="color:#2f8f4e;-webkit-text-stroke:0">오늘 활동 끝!</h1><p class="goal-line">DMZ의 생명을 지키려고 끝까지 애썼어요!</p>'}
         <canvas width="460" height="460" class="fc-robot"></canvas>
